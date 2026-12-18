@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# E-Bank additions
+**/target/
+.env
+.env.*
+!.env.example
