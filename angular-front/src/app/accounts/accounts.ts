@@ -1,0 +1,39 @@
+
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { AsyncPipe } from '@angular/common';
+import { Observable, of } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
+
+import {Account, AccountListState, RequestStatus} from '../model/account.model';
+import {LoadingService} from '../services/loading';
+
+@Component({
+  selector: 'app-accounts',
+  imports: [AsyncPipe],
+  templateUrl: './accounts.html',
+  styleUrl: './accounts.css'
+})
+export class Accounts {
+  RequestStatus = RequestStatus;
+  private http = inject(HttpClient);
+  public loadService = inject(LoadingService);
+  accounts$: Observable<AccountListState> =
+    this.http.get<Account[]>(
+      'http://localhost:9999/EBANK-SERVICE/accounts'
+    ).pipe(
+      map(resp => {
+        return {
+          accounts: resp,
+          status: RequestStatus.SUCCESS
+        };
+      }),
+
+      catchError(err => {
+        return of({
+          status: RequestStatus.ERROR,
+          errorMessage: err.statusText
+        });
+      })
+    );
+}
