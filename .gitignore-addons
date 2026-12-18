@@ -1,0 +1,5 @@
+# Add these entries to the root .gitignore if not already present
+**/target/
+.env
+.env.*
+!.env.example
