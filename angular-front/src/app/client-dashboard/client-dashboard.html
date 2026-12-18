@@ -1,0 +1,131 @@
+
+<div class="container py-4">
+
+  <div class="mb-4">
+    <h2 class="fw-bold">Mon espace client</h2>
+    <p class="text-muted">Gérez vos demandes de crédit et suivez leur traitement.</p>
+  </div>
+
+  @if (successMessage) {
+  <div class="alert alert-success">
+    {{ successMessage }}
+    @if (createdReference) {
+    <div class="mt-2">
+      Référence : <strong>{{ createdReference }}</strong>
+    </div>
+    }
+  </div>
+  }
+
+  @if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Nouvelle demande de crédit</h5>
+    </div>
+
+    <div class="card-body">
+      <form [formGroup]="creditForm" (ngSubmit)="submitRequest()">
+
+        <div class="mb-3">
+          <label class="form-label">Montant demandé (DH)</label>
+          <input
+            type="number"
+            class="form-control"
+            formControlName="amount"
+            min="100"
+            step="0.01">
+
+          @if (creditForm.controls.amount.touched &&
+          creditForm.controls.amount.invalid) {
+          <small class="text-danger">
+            Le montant minimum est de 100 DH.
+          </small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Durée (mois)</label>
+          <input
+            type="number"
+            class="form-control"
+            formControlName="durationMonths"
+            min="1"
+            max="360">
+
+          @if (creditForm.controls.durationMonths.touched &&
+          creditForm.controls.durationMonths.invalid) {
+          <small class="text-danger">
+            La durée doit être comprise entre 1 et 360 mois.
+          </small>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="creditForm.invalid || submitting">
+
+          {{ submitting ? 'Envoi en cours...' : 'Soumettre ma demande' }}
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <h5 class="mb-0">Historique de mes demandes</h5>
+    </div>
+
+    <div class="card-body">
+
+      @if (loading) {
+      <p>Chargement des demandes...</p>
+      } @else if (requests.length === 0) {
+      <p class="text-muted">Vous n'avez pas encore de demande.</p>
+      } @else {
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Montant</th>
+            <th>Durée</th>
+            <th>Source</th>
+            <th>Date</th>
+            <th>Statut</th>
+            <th>Motif</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          @for (request of requests; track request.reference) {
+          <tr>
+            <td>{{ request.reference }}</td>
+            <td>{{ request.amount | number:'1.2-2' }} DH</td>
+            <td>{{ request.durationMonths }} mois</td>
+            <td>{{ request.source }}</td>
+            <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+                    <span class="badge"
+                          [class.bg-warning]="request.status === 'PENDING'"
+                          [class.bg-success]="request.status === 'ACCEPTED'"
+                          [class.bg-danger]="request.status === 'REJECTED'">
+                      {{ statusLabel(request.status) }}
+                    </span>
+            </td>
+            <td>{{ request.decisionReason || '—' }}</td>
+          </tr>
+          }
+          </tbody>
+        </table>
+      </div>
+      }
+    </div>
+  </div>
+
+</div>
