@@ -1,0 +1,16 @@
+.stat-card {
+  border-left-width: 4px;
+  border-radius: 10px;
+}
+
+.stat-card h2 {
+  font-weight: 700;
+}
+
+.card {
+  border-radius: 12px;
+}
+
+.table th {
+  white-space: nowrap;
+}

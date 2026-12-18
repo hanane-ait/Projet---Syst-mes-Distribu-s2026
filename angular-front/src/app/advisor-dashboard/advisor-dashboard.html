@@ -1,0 +1,194 @@
+
+<div class="container py-4">
+
+  <h2 class="fw-bold mb-1">Espace conseiller</h2>
+  <p class="text-muted mb-4">Suivi et traitement des demandes de crédit.</p>
+
+  @if (successMessage) {
+  <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (errorMessage) {
+  <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  <h4 class="mb-3">Tableau de bord</h4>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card stat-card border-warning">
+        <div class="card-body">
+          <p class="text-muted mb-1">En attente</p>
+          <h2>{{ dashboard?.pending ?? '—' }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card border-success">
+        <div class="card-body">
+          <p class="text-muted mb-1">Acceptées</p>
+          <h2>{{ dashboard?.accepted ?? '—' }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card border-danger">
+        <div class="card-body">
+          <p class="text-muted mb-1">Refusées</p>
+          <h2>{{ dashboard?.rejected ?? '—' }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card stat-card border-primary">
+        <div class="card-body">
+          <p class="text-muted mb-1">Délai moyen</p>
+          <h2>
+            @if (dashboard?.averageDecisionDelayMinutes != null) {
+            {{ dashboard?.averageDecisionDelayMinutes | number:'1.0-2' }}
+            <small>min</small>
+            } @else {
+            —
+            }
+          </h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5>Filtrer les statistiques par date de dépôt</h5>
+
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label">Du</label>
+          <input type="date" class="form-control" [(ngModel)]="filterFrom">
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label">Au</label>
+          <input type="date" class="form-control" [(ngModel)]="filterTo">
+        </div>
+
+        <div class="col-md-4">
+          <button class="btn btn-primary" (click)="applyFilters()">
+            Appliquer le filtre
+          </button>
+          <button class="btn btn-outline-secondary ms-2"
+                  (click)="filterFrom = ''; filterTo = ''; applyFilters()">
+            Réinitialiser
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-white">
+      <h5 class="mb-0">Toutes les demandes de crédit</h5>
+    </div>
+
+    <div class="card-body">
+      @if (loading) {
+      <p>Chargement...</p>
+      } @else if (requests.length === 0) {
+      <p class="text-muted">Aucune demande disponible.</p>
+      } @else {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Client</th>
+            <th>Montant</th>
+            <th>Durée</th>
+            <th>Source</th>
+            <th>Date dépôt</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+
+          <tbody>
+          @for (request of requests; track request.reference) {
+          <tr>
+            <td>{{ request.reference }}</td>
+            <td>{{ request.customerId }}</td>
+            <td>{{ request.amount | number:'1.2-2' }} DH</td>
+            <td>{{ request.durationMonths }} mois</td>
+            <td>
+                    <span class="badge"
+                          [class.bg-info]="request.source === 'TELEGRAM'"
+                          [class.bg-secondary]="request.source === 'ANGULAR'">
+                      {{ request.source }}
+                    </span>
+            </td>
+            <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ request.status }}</td>
+            <td>
+              @if (request.status === 'PENDING') {
+              <button class="btn btn-sm btn-success me-1"
+                      (click)="openDecision(request, 'ACCEPTED')">
+                Accepter
+              </button>
+              <button class="btn btn-sm btn-danger"
+                      (click)="openDecision(request, 'REJECTED')">
+                Refuser
+              </button>
+              } @else {
+              <span class="text-muted">Traitée</span>
+              }
+            </td>
+          </tr>
+          }
+          </tbody>
+        </table>
+      </div>
+      }
+    </div>
+  </div>
+
+  @if (selectedReference) {
+  <div class="card shadow mt-4">
+    <div class="card-body">
+      <h5>
+        Confirmer la décision : {{ selectedReference }}
+      </h5>
+
+      <p>
+        Décision :
+        <strong>
+          {{ selectedDecision === 'ACCEPTED' ? 'Acceptation' : 'Refus' }}
+        </strong>
+      </p>
+
+      <label class="form-label">Motif de décision</label>
+      <textarea
+        class="form-control mb-3"
+        rows="3"
+        maxlength="500"
+        [(ngModel)]="decisionReason"
+        [placeholder]="selectedDecision === 'REJECTED'
+            ? 'Motif obligatoire du refus'
+            : 'Motif facultatif de l’acceptation'">
+        </textarea>
+
+      <button class="btn btn-primary me-2"
+              [disabled]="submitting ||
+            (selectedDecision === 'REJECTED' && !decisionReason.trim())"
+              (click)="confirmDecision()">
+        {{ submitting ? 'Enregistrement...' : 'Confirmer la décision' }}
+      </button>
+
+      <button class="btn btn-outline-secondary" (click)="cancelDecision()">
+        Annuler
+      </button>
+    </div>
+  </div>
+  }
+
+</div>
