@@ -5,6 +5,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { CreditService } from '../services/credit.service';
 import { CreditRequest } from '../model/credit-request.model';
+import { NotificationService } from '../services/notification.service';
+import { CreditNotification } from '../model/notification.model';
 
 @Component({
   selector: 'app-client-dashboard',
@@ -17,16 +19,25 @@ export class ClientDashboard implements OnInit {
 
   private readonly fb = inject(FormBuilder);
   private readonly creditService = inject(CreditService);
+  private readonly notificationService = inject(NotificationService);
 
   requests: CreditRequest[] = [];
+  notifications: CreditNotification[] = [];
+
   loading = false;
+  loadingNotifications = false;
   submitting = false;
+
   errorMessage = '';
+  notificationError = '';
   successMessage = '';
   createdReference = '';
 
   creditForm = this.fb.nonNullable.group({
-    amount: [1000, [Validators.required, Validators.min(100)]],
+    amount: [1000, [
+      Validators.required,
+      Validators.min(100)
+    ]],
     durationMonths: [12, [
       Validators.required,
       Validators.min(1),
@@ -36,6 +47,7 @@ export class ClientDashboard implements OnInit {
 
   ngOnInit(): void {
     this.loadRequests();
+    this.loadNotifications();
   }
 
   loadRequests(): void {
@@ -54,6 +66,23 @@ export class ClientDashboard implements OnInit {
     });
   }
 
+  loadNotifications(): void {
+    this.loadingNotifications = true;
+    this.notificationError = '';
+
+    this.notificationService.getMyNotifications().subscribe({
+      next: (data) => {
+        this.notifications = data;
+        this.loadingNotifications = false;
+      },
+      error: () => {
+        this.notificationError =
+          'Impossible de charger vos notifications.';
+        this.loadingNotifications = false;
+      }
+    });
+  }
+
   submitRequest(): void {
     if (this.creditForm.invalid || this.submitting) {
       this.creditForm.markAllAsTouched();
@@ -68,17 +97,23 @@ export class ClientDashboard implements OnInit {
     this.creditService.createRequest(this.creditForm.getRawValue()).subscribe({
       next: (request) => {
         this.createdReference = request.reference;
-        this.successMessage = 'Votre demande a été enregistrée avec succès.';
+        this.successMessage =
+          'Votre demande a été enregistrée avec succès.';
+
         this.submitting = false;
+
         this.creditForm.reset({
           amount: 1000,
           durationMonths: 12
         });
+
         this.loadRequests();
       },
       error: (error) => {
         this.errorMessage =
-          error.error?.message ?? 'Une erreur est survenue lors de la création.';
+          error.error?.message ??
+          'Une erreur est survenue lors de la création.';
+
         this.submitting = false;
       }
     });
@@ -91,5 +126,9 @@ export class ClientDashboard implements OnInit {
       case 'REJECTED': return 'Refusée';
       default: return status;
     }
+  }
+
+  notificationDecisionLabel(decision: string): string {
+    return decision === 'ACCEPTED' ? 'Crédit accepté' : 'Crédit refusé';
   }
 }

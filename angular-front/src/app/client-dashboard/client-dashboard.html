@@ -3,7 +3,9 @@
 
   <div class="mb-4">
     <h2 class="fw-bold">Mon espace client</h2>
-    <p class="text-muted">Gérez vos demandes de crédit et suivez leur traitement.</p>
+    <p class="text-muted">
+      Gérez vos demandes de crédit et suivez leur traitement.
+    </p>
   </div>
 
   @if (successMessage) {
@@ -21,6 +23,7 @@
   <div class="alert alert-danger">{{ errorMessage }}</div>
   }
 
+  <!-- Nouvelle demande -->
   <div class="card shadow-sm mb-4">
     <div class="card-header bg-primary text-white">
       <h5 class="mb-0">Nouvelle demande de crédit</h5>
@@ -75,7 +78,8 @@
     </div>
   </div>
 
-  <div class="card shadow-sm">
+  <!-- Historique des demandes -->
+  <div class="card shadow-sm mb-4">
     <div class="card-header">
       <h5 class="mb-0">Historique de mes demandes</h5>
     </div>
@@ -111,10 +115,11 @@
             <td>{{ request.source }}</td>
             <td>{{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
             <td>
-                    <span class="badge"
-                          [class.bg-warning]="request.status === 'PENDING'"
-                          [class.bg-success]="request.status === 'ACCEPTED'"
-                          [class.bg-danger]="request.status === 'REJECTED'">
+                    <span
+                      class="badge"
+                      [class.bg-warning]="request.status === 'PENDING'"
+                      [class.bg-success]="request.status === 'ACCEPTED'"
+                      [class.bg-danger]="request.status === 'REJECTED'">
                       {{ statusLabel(request.status) }}
                     </span>
             </td>
@@ -125,6 +130,93 @@
         </table>
       </div>
       }
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">
+        <i class="bi bi-bell me-2"></i>
+        Mes notifications
+        <span class="badge bg-secondary ms-2">
+          {{ notifications.length }}
+        </span>
+      </h5>
+
+      <button
+        type="button"
+        class="btn btn-outline-primary btn-sm"
+        (click)="loadNotifications()"
+        [disabled]="loadingNotifications">
+
+        <i class="bi bi-arrow-clockwise me-1"></i>
+        {{ loadingNotifications ? 'Actualisation...' : 'Actualiser' }}
+      </button>
+    </div>
+
+    <div class="card-body">
+
+      @if (notificationError) {
+      <div class="alert alert-danger">
+        {{ notificationError }}
+      </div>
+      }
+
+      @if (loadingNotifications) {
+      <p class="text-muted">Chargement des notifications...</p>
+      } @else if (notifications.length === 0 && !notificationError) {
+      <div class="text-center py-4">
+        <i class="bi bi-bell-slash fs-1 text-muted"></i>
+        <p class="text-muted mt-2 mb-0">
+          Vous n'avez aucune notification pour le moment.
+        </p>
+      </div>
+      } @else {
+
+      <div class="list-group list-group-flush">
+        @for (notification of notifications; track notification.id) {
+
+        <div
+          class="list-group-item px-0 py-3"
+          [class.border-start]="true"
+          [class.border-success]="notification.decision === 'ACCEPTED'"
+          [class.border-danger]="notification.decision === 'REJECTED'"
+          [class.border-4]="true">
+
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+            <div>
+              <h6 class="mb-1">
+                    <span
+                      class="badge me-2"
+                      [class.bg-success]="notification.decision === 'ACCEPTED'"
+                      [class.bg-danger]="notification.decision === 'REJECTED'">
+
+                      {{ notificationDecisionLabel(notification.decision) }}
+                    </span>
+              </h6>
+
+              <p class="mb-1">
+                {{ notification.message || 'Votre demande a été traitée.' }}
+              </p>
+
+              <small class="text-muted">
+                Référence :
+                <strong>{{ notification.creditReference }}</strong>
+              </small>
+            </div>
+
+            <small class="text-muted">
+              {{ notification.createdAt | date:'dd/MM/yyyy HH:mm' }}
+            </small>
+
+          </div>
+        </div>
+        }
+      </div>
+      }
+
     </div>
   </div>
 
