@@ -1,3 +1,4 @@
+
 package org.example.ebankservice;
 
 import org.example.ebankservice.entities.BankAccount;
@@ -8,7 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
 
-import java.util.List;
+import java.math.BigDecimal;
 
 @SpringBootApplication
 @EnableFeignClients
@@ -19,21 +20,26 @@ public class EbankServiceApplication {
     }
 
     @Bean
-    CommandLineRunner commandLineRunner(EbankService ebankService){
+    CommandLineRunner commandLineRunner(EbankService ebankService) {
 
-        return args-> {
-            for (int i=1 ; i<=3; i++){
-                for (int j=0 ; j<=5; j++){
-                    ebankService.save(BankAccount.builder()
-                                    .type(Math.random() > 0.5? "CURRENT-ACCOUNT" :"SAVING-ACCOUNT  ")
-                                    .balance(1000+ Math.random()*60000)
+        return args -> {
+            for (int i = 1; i <= 3; i++) {
+                for (int j = 0; j <= 5; j++) {
+
+                    ebankService.saveInternal(
+                            BankAccount.builder()
+                                    .type(Math.random() > 0.5
+                                            ? "CURRENT-ACCOUNT"
+                                            : "SAVING-ACCOUNT")
+                                    .balance(BigDecimal.valueOf(
+                                            1000 + Math.random() * 60000
+                                    ))
                                     .customerId(i)
-
-                            .build());
+                                    .build()
+                    );
 
                 }
             }
         };
     }
-
 }

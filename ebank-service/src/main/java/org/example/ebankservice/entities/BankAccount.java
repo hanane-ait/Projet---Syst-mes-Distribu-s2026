@@ -1,22 +1,35 @@
 package org.example.ebankservice.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*;
 import lombok.*;
 import org.example.ebankservice.model.Customer;
 
+import java.math.BigDecimal;
 import java.util.Date;
+
 @Entity
-@NoArgsConstructor @AllArgsConstructor @Getter @Setter @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class BankAccount {
+
     @Id
     private String id;
+
     private Date createdAt;
-    private double balance;
-    private String type ;
+
+    @Column(nullable = false, precision = 19, scale = 2)
+    private BigDecimal balance;
+
+    private String type;
+
     private long customerId;
+
+    @Version
+    private Long version;
+
     @Transient
     private Customer customer;
 }
