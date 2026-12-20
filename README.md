@@ -9,7 +9,8 @@ Technologies : Spring Boot 4, Spring Security (OAuth2 resource server), Spring A
 
 ## 1. Architecture
 
-![Architecture E-Bank](docs/architecture.svg)
+<img width="334" height="201" alt="image" src="https://github.com/user-attachments/assets/ff2aeecd-4372-4fae-881e-6ccfd48291e9" />
+
 
 | Composant | Port | Rôle |
 |---|---|---|
@@ -149,120 +150,69 @@ Console Keycloak : http://localhost:8080. Mots de passe de démonstration unique
 ## 6. Tests réalisés et captures (parcours API / Angular)
 
 ### 6.1 Connexion et dépôt depuis Angular
-![Page de connexion Keycloak depuis Angular (OIDC)](docs/captures/32-login-angular-keycloak.png)
+<img width="340" height="177" alt="image" src="https://github.com/user-attachments/assets/92266114-f127-4064-9579-f0a363a48499" />
+
 *Capture 32 — Page de connexion Keycloak depuis Angular (OIDC)*
 
-![Espace client : formulaire de dépôt et référence reçue](docs/captures/33-espace-client-depot.png)
+<img width="357" height="163" alt="image" src="https://github.com/user-attachments/assets/7f201aeb-e5e2-40ca-8295-02497977046c" />
+
 *Capture 33 — Espace client : formulaire de dépôt et référence reçue*
+<img width="353" height="140" alt="image" src="https://github.com/user-attachments/assets/2610f934-08a7-474e-9b8e-02d6ddebfd1b" />
 
-![Espace client : historique des demandes (source, statut, motif)](docs/captures/34-historique-demandes.png)
 *Capture 34 — Espace client : historique des demandes (source, statut, motif)*
+<img width="353" height="140" alt="image" src="https://github.com/user-attachments/assets/27cf7662-7b88-4074-97b9-3bcbd1ce8c1e" />
 
-![Dépôt d'une demande (source ANGULAR) : réponse de l'API et ligne en base creditdb](docs/captures/02-depot-angular-api-et-base.png)
 *Capture 02 — Dépôt d'une demande (source ANGULAR) : réponse de l'API et ligne en base creditdb*
 
 ### 6.2 Événement Kafka à la création
-![Événement credit.request.created dans Kafka (clé = référence, eventId unique)](docs/captures/03-kafka-evenement-created.png)
+<img width="370" height="154" alt="image" src="https://github.com/user-attachments/assets/3599ddaa-a94c-4c85-b91b-e6064023f379" />
+<img width="344" height="109" alt="image" src="https://github.com/user-attachments/assets/93e69172-8c8c-4ba6-b605-56b5b9db1723" />
+
 *Capture 03 — Événement credit.request.created dans Kafka (clé = référence, eventId unique)*
 
 ### 6.3 Décision du conseiller
-![Obtention du jeton OAuth2 du conseiller (advisor.demo)](docs/captures/04-token-conseiller.png)
-*Capture 04 — Obtention du jeton OAuth2 du conseiller (advisor.demo)*
+<img width="361" height="337" alt="image" src="https://github.com/user-attachments/assets/66ec4d5a-c7e9-413e-a300-46428eb6973c" />
+<img width="366" height="94" alt="image" src="https://github.com/user-attachments/assets/bbaed518-45e2-45ff-ab2a-14c7b51a8fb8" />
 
-![La demande est « En attente » avant décision](docs/captures/05-demande-en-attente.png)
-*Capture 05 — La demande est « En attente » avant décision*
 
-![Décision du conseiller : demande acceptée avec motif](docs/captures/06-decision-acceptee.png)
-*Capture 06 — Décision du conseiller : demande acceptée avec motif*
-
-![Décision conservée en base et événement credit.request.decided publié](docs/captures/07-base-et-kafka-decided.png)
-*Capture 07 — Décision conservée en base et événement credit.request.decided publié*
 
 ### 6.4 Notification consultable par le client
-![notification-service actif (UP) et sa base notificationdb](docs/captures/08-notification-service-actif.png)
-*Capture 08 — notification-service actif (UP) et sa base notificationdb*
+<img width="367" height="353" alt="image" src="https://github.com/user-attachments/assets/eac01173-4dcc-49cc-a9d8-4fe308860ed9" />
+<img width="343" height="101" alt="image" src="https://github.com/user-attachments/assets/70140a32-78d6-4307-a448-6f950fdfe742" />
 
-![Groupe de consommateurs Kafka et notification créée à partir de l'événement](docs/captures/09-consommateur-et-notification.png)
-*Capture 09 — Groupe de consommateurs Kafka et notification créée à partir de l'événement*
 
-![Notification retournée au client par l'API](docs/captures/10-notification-via-api.png)
-*Capture 10 — Notification retournée au client par l'API*
-
-![Espace client : notification de décision](docs/captures/35-notification-angular.png)
-*Capture 35 — Espace client : notification de décision*
 
 ### 6.5 Idempotence : rejeu du même événement
 Le consommateur est repositionné sur l'offset 0 pour relire l'événement de décision ; le client conserve **une seule** notification.
 
-![Contrôle : un seul enregistrement par eventId, offsets du groupe](docs/captures/11-un-seul-eventid-avant-rejeu.png)
-*Capture 11 — Contrôle : un seul enregistrement par eventId, offsets du groupe*
+<img width="351" height="392" alt="image" src="https://github.com/user-attachments/assets/0fd5f7d5-aecd-46c2-a51b-629d3b13ef2f" />
 
-![Rejeu de l'événement : réinitialisation des offsets (dry-run puis exécution)](docs/captures/12-rejeu-reset-offsets.png)
-*Capture 12 — Rejeu de l'événement : réinitialisation des offsets (dry-run puis exécution)*
-
-![Après rejeu : toujours une seule notification par eventId](docs/captures/13-aucun-doublon-apres-rejeu.png)
-*Capture 13 — Après rejeu : toujours une seule notification par eventId*
-
-![Offsets du groupe après rejeu : événement relu et ignoré](docs/captures/14-offsets-apres-rejeu.png)
-*Capture 14 — Offsets du groupe après rejeu : événement relu et ignoré*
 
 ### 6.6 Sécurité et isolation entre clients
 Création d'un second client puis preuves d'isolation :
 
-![Création du second client client2.demo dans Keycloak](docs/captures/17-keycloak-creation-client2.png)
-*Capture 17 — Création du second client client2.demo dans Keycloak*
-
-![Attribution du rôle CLIENT à client2.demo](docs/captures/18-keycloak-role-client.png)
-*Capture 18 — Attribution du rôle CLIENT à client2.demo*
+<img width="358" height="372" alt="image" src="https://github.com/user-attachments/assets/5d7e776a-eaaf-4260-a298-91e2c11d90b5" />
 
 ![Définition du mot de passe de client2.demo](docs/captures/19-keycloak-mot-de-passe-client2.png)
 *Capture 19 — Définition du mot de passe de client2.demo*
+<img width="360" height="203" alt="image" src="https://github.com/user-attachments/assets/39a5aa90-25ac-4906-b3c3-1c97c04cdbe8" />
 
-![Jeton obtenu pour client2.demo](docs/captures/20-token-client2.png)
-*Capture 20 — Jeton obtenu pour client2.demo*
+<img width="362" height="263" alt="image" src="https://github.com/user-attachments/assets/33dc427a-4bb5-4fff-9b25-1cfa5e6f2172" />
 
-![Demande du client 2 et lignes en base (deux clients distincts)](docs/captures/21-demande-client2-et-base.png)
-*Capture 21 — Demande du client 2 et lignes en base (deux clients distincts)*
 
 Un client ne peut ni lister toutes les demandes, ni décider, ni lire la demande d'un autre :
 
-![Un CLIENT ne peut pas lister toutes les demandes : HTTP 403](docs/captures/15-securite-client-liste-403.png)
+![Un CLIENT ne peut pas lister toutes les demandes : HTTP 403](<img width="375" height="158" alt="image" src="https://github.com/user-attachments/assets/3f8ef4c2-fe63-47c9-9999-385d1efb930e" />
+)
 *Capture 15 — Un CLIENT ne peut pas lister toutes les demandes : HTTP 403*
 
 ![Un CLIENT ne peut pas prendre de décision : HTTP 403](docs/captures/16-securite-client-decision-403.png)
 *Capture 16 — Un CLIENT ne peut pas prendre de décision : HTTP 403*
+<img width="346" height="162" alt="image" src="https://github.com/user-attachments/assets/74c30fad-c383-4701-b541-cd5b5f8ec10a" />
 
-![Le client 1 ne peut pas lire la demande du client 2 : HTTP 403](docs/captures/22-client1-lit-demande-client2-403.png)
-*Capture 22 — Le client 1 ne peut pas lire la demande du client 2 : HTTP 403*
 
-![Le client 2 lit sa propre demande : autorisé](docs/captures/23-client2-lit-sa-demande.png)
-*Capture 23 — Le client 2 lit sa propre demande : autorisé*
+!<img width="248" height="316" alt="image" src="https://github.com/user-attachments/assets/9f50585b-7974-4e0e-a009-5e368e3a71b9" />
 
-![Le conseiller voit les demandes de tous les clients](docs/captures/24-conseiller-voit-toutes-les-demandes.png)
-*Capture 24 — Le conseiller voit les demandes de tous les clients*
-
-Traitement de la demande du client 2 et notifications rattachées à la bonne identité :
-
-![Décision du conseiller sur la demande du client 2](docs/captures/25-decision-demande-client2.png)
-*Capture 25 — Décision du conseiller sur la demande du client 2*
-
-![Notifications en base : une par événement, chacune rattachée à son client](docs/captures/26-notifications-en-base.png)
-*Capture 26 — Notifications en base : une par événement, chacune rattachée à son client*
-
-![Notifications du client 1 via l'API](docs/captures/27-notifications-client1-api.png)
-*Capture 27 — Notifications du client 1 via l'API*
-
-![Identité : le sub Keycloak correspond au customerId de la notification](docs/captures/28-identite-sub-keycloak.png)
-*Capture 28 — Identité : le sub Keycloak correspond au customerId de la notification*
-
-![Notifications du client 2 via la gateway](docs/captures/29-notifications-client2-gateway.png)
-*Capture 29 — Notifications du client 2 via la gateway*
-
-![Détail des notifications du client 2](docs/captures/30-notifications-client2-detail.png)
-*Capture 30 — Détail des notifications du client 2*
-
-![Synthèse : chaque client ne voit que ses notifications](docs/captures/31-synthese-isolation-notifications.png)
-*Capture 31 — Synthèse : chaque client ne voit que ses notifications*
 
 ---
 
@@ -270,25 +220,7 @@ Traitement de la demande du client 2 et notifications rattachées à la bonne id
 
 Ces captures ne peuvent pas être remplacées par des images simulées : elles doivent venir d'une exécution réelle. Placez-les dans `docs/captures/` avec les noms ci-dessous, puis ajoutez les liens `![](docs/captures/NOM.png)` dans cette section.
 
-| Fichier à créer | Ce qu'il faut montrer | Comment |
-|---|---|---|
-| `T1-telegram-association.png` | Code généré dans Angular + `/link CODE` + confirmation du bot | Espace client → « Associer Telegram », puis `/link CODE` |
-| `T2-telegram-depot.png` | `/credit`, montant, durée, récapitulatif, « OUI », référence | Dialogue complet dans Telegram |
-| `T3-telegram-abandon.png` | Dialogue interrompu (« NON » ou `/annuler`) + liste Angular inchangée | Récapitulatif puis `NON` |
-| `T4-deux-demandes-meme-client.png` | Une demande ANGULAR et une TELEGRAM pour le même compte | Espace client, colonne « Source » |
-| `T5-conseiller-liste.png` | Les deux demandes dans l'interface conseiller | Connexion `advisor.demo` |
-| `T6-dashboard-avant-apres.png` | Compteurs et délai moyen avant/après décision, filtre de période | Page conseiller |
-| `T7-statut-client-apres-decision.png` | Statut mis à jour dans l'espace client | Après décision de la demande Telegram |
-| `T8-notification-consommateur-arrete.png` | Consommateur arrêté, décision, redémarrage, notification reçue | Arrêter puis relancer `notification-service` |
-| `T9-extension-mes-demandes.png` | `/mes_demandes` dans Telegram | Extension « suivi via Telegram » |
-| `T10-service-indisponible.png` | Message du bot quand credit-service est arrêté | Arrêter `credit-service`, confirmer un dépôt |
 
-Vérification de l'abandon côté serveur (aucune demande créée) :
-```powershell
-docker exec ebank-credit-db psql -U ebank -d creditdb -c "SELECT reference, source, status FROM credit_requests ORDER BY created_at DESC LIMIT 5;"
-```
-
----
 
 ## 8. Extension choisie : suivi des demandes via Telegram
 Outil MCP `list_my_credit_requests`, exposé par la commande `/mes_demandes` : le client consulte le statut et le motif de **ses seules** demandes ; l'identité vient de la liaison `chatId ↔ sub`, jamais d'un paramètre fourni par le bot. Test unitaire : `CreditMcpToolsTest.listReturnsOnlyRequestsOfTheLinkedCustomer`.
